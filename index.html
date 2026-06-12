@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3ead6" />
+  <meta name="description"
+    content="SpiroSense AI: espirómetro digital portátil con oximetría de pulso e inteligencia artificial embebida (TinyML). Proyecto de la Feria Tecnológica - Univalle Santa Cruz." />
+  <meta name="author" content="Univalle Santa Cruz" />
+
+  <!-- Open Graph (para compartir el proyecto) -->
+  <meta property="og:title" content="SpiroSense AI — Espirómetro Inteligente" />
+  <meta property="og:description"
+    content="Diagnóstico respiratorio accesible con espirometría, oximetría e IA embebida." />
+  <meta property="og:type" content="website" />
+
+  <title>SpiroSense AI — Espirómetro Inteligente | Univalle Santa Cruz</title>
+
+  <!-- Favicon en línea (pulmones), funciona sin internet -->
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d4ed8' d='M12 3a1 1 0 0 1 1 1v6.1c.6-.4 1.3-.6 2-.6 1.9 0 3 1.6 3 4v3c0 2.2-1.8 4-4 4-1.7 0-3-1.3-3-3V4a1 1 0 0 1 1-1Zm-1 1a1 1 0 0 0-2 0v10.5c0 1.7-1.3 3-3 3-2.2 0-4-1.8-4-4v-3c0-2.4 1.1-4 3-4 .7 0 1.4.2 2 .6V4Z'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#inicio">Saltar al contenido principal</a>
+
+  <!-- ================= HEADER / NAV ================= -->
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a href="#inicio" class="brand" aria-label="SpiroSense AI, inicio">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26">
+            <path fill="currentColor"
+              d="M12 3a1 1 0 0 1 1 1v6.1c.6-.4 1.3-.6 2-.6 1.9 0 3 1.6 3 4v3c0 2.2-1.8 4-4 4-1.7 0-3-1.3-3-3V4a1 1 0 0 1 1-1Zm-1 1a1 1 0 0 0-2 0v10.5c0 1.7-1.3 3-3 3-2.2 0-4-1.8-4-4v-3c0-2.4 1.1-4 3-4 .7 0 1.4.2 2 .6V4Z" />
+          </svg>
+        </span>
+        <span class="brand-text">Spiro<strong>Sense AI</strong></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Navegación principal">
+        <ul>
+          <li><a href="#inicio" class="nav-link is-active">Inicio</a></li>
+          <li><a href="#proyecto" class="nav-link">Proyecto</a></li>
+          <li><a href="#tecnologia" class="nav-link">Tecnología</a></li>
+          <li><a href="#proceso" class="nav-link">Proceso</a></li>
+          <li><a href="#demo" class="nav-link">Demo</a></li>
+          <li><a href="#equipo" class="nav-link">Equipo</a></li>
+          <li><a href="#contacto" class="nav-link nav-cta">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section id="inicio" class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-overlay"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <span class="pill">
+            <span class="pill-dot"></span> Feria Tecnológica · Univalle Santa Cruz
+          </span>
+          <h1>
+            <span class="grad-text">SpiroSense AI</span><br />
+            Espirómetro inteligente
+          </h1>
+          <p class="hero-lead">
+            Dispositivo digital <strong>portátil</strong> que integra
+            <strong>espirometría</strong>, <strong>oximetría de pulso</strong> e
+            <strong>inteligencia artificial embebida (TinyML)</strong> para un soporte
+            diagnóstico respiratorio accesible, de bajo costo y alta precisión en el
+            punto de atención.
+          </p>
+          <div class="hero-actions">
+            <a href="#demo" class="btn btn-primary">Probar la demo</a>
+            <a href="#proyecto" class="btn btn-ghost">Conocer el proyecto</a>
+          </div>
+
+          <ul class="hero-tags" aria-label="Tecnologías clave">
+            <li>ESP32</li>
+            <li>MPX5010DP</li>
+            <li>Random Forest</li>
+            <li>TinyML</li>
+            <li>NHANES</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="device-card">
+            <div class="device-top">
+              <span class="device-status"><span class="dot-live"></span> Monitoreo en vivo</span>
+              <span class="device-spo2"><b id="heroSpo2">98</b><small>% SpO₂</small></span>
+            </div>
+            <canvas id="heroWave" height="170" aria-label="Onda de pulso simulada"></canvas>
+            <div class="device-foot">
+              <div><span class="lbl">Frecuencia</span><span class="val"><b id="heroBpm">76</b> bpm</span></div>
+              <div><span class="lbl">Muestreo</span><span class="val">200 Hz</span></div>
+              <div><span class="lbl">Estado</span><span class="val ok">Estable</span></div>
+            </div>
+          </div>
+          <div class="breath-ring" aria-hidden="true"><span>inhala<br />exhala</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATS BAND ================= -->
+    <section class="stats" aria-label="Datos clave del proyecto">
+      <div class="container stats-grid">
+        <div class="stat reveal">
+          <span class="stat-num" data-count="200" data-suffix=" Hz">0</span>
+          <span class="stat-label">Frecuencia de adquisición de señal</span>
+        </div>
+        <div class="stat reveal">
+          <span class="stat-num" data-count="4">0</span>
+          <span class="stat-label">Patrones respiratorios clasificados por la IA</span>
+        </div>
+        <div class="stat reveal">
+          <span class="stat-num" data-count="3">0</span>
+          <span class="stat-label">Tecnologías integradas: espirometría · oximetría · IA</span>
+        </div>
+        <div class="stat reveal">
+          <span class="stat-num" data-count="100" data-suffix="%">0</span>
+          <span class="stat-label">Portátil, pensado para el punto de atención</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROYECTO ================= -->
+    <section id="proyecto" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">El proyecto</span>
+          <h2>Democratizar el cribado respiratorio</h2>
+          <p class="section-sub">
+            Una solución innovadora para evaluar la función pulmonar en sectores
+            vulnerables, sin depender de equipos clínicos costosos.
+          </p>
+        </header>
+
+        <div class="two-col">
+          <div class="reveal">
+            <p>
+              <strong>SpiroSense AI</strong> es un espirómetro digital portátil que integra
+              oximetría de pulso y un sistema de inteligencia artificial embebida. Su
+              objetivo es proporcionar una herramienta de <strong>soporte diagnóstico
+              accesible, de bajo costo y alta precisión</strong> para la evaluación
+              funcional respiratoria directamente en el punto de atención.
+            </p>
+            <p>
+              El dispositivo captura el flujo de aire mediante un transductor
+              piezorresistivo acoplado a un neumotacógrafo tipo Lily impreso en 3D, y un
+              microcontrolador ESP32 se encarga de la adquisición, el procesamiento de
+              señales y la visualización en una interfaz gráfica.
+            </p>
+            <ul class="check-list">
+              <li>Detección temprana y prevención de enfermedades respiratorias.</li>
+              <li>Monitoreo de la capacidad pulmonar y la saturación de oxígeno.</li>
+              <li>Bajo costo frente a la espirometría clínica tradicional.</li>
+              <li>Cumple normativas internacionales de bioseguridad y ergonomía.</li>
+            </ul>
+          </div>
+
+          <aside class="info-card reveal" aria-label="Ficha del proyecto">
+            <h3>Ficha técnica</h3>
+            <dl class="spec-list">
+              <div><dt>Sensor de presión</dt><dd>MPX5010DP (piezorresistivo)</dd></div>
+              <div><dt>Neumotacógrafo</dt><dd>Tipo Lily, impreso en 3D biocompatible</dd></div>
+              <div><dt>Controlador</dt><dd>ESP32</dd></div>
+              <div><dt>Adquisición</dt><dd>200 Hz</dd></div>
+              <div><dt>Modelo de IA</dt><dd>Bosque Aleatorio (Random Forest)</dd></div>
+              <div><dt>Dataset</dt><dd>NHANES + SMOTE</dd></div>
+              <div><dt>Despliegue IA</dt><dd>TinyML compilado en C++</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TECNOLOGÍA ================= -->
+    <section id="tecnologia" class="section section-alt">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">Tecnología</span>
+          <h2>El hardware detrás del diagnóstico</h2>
+          <p class="section-sub">
+            Componentes seleccionados para lograr precisión clínica con recursos
+            limitados y un diseño portátil.
+          </p>
+        </header>
+
+        <div class="cards-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M4 7h16v2H4zM4 11h16v2H4zM4 15h10v2H4z"/></svg>
+            </div>
+            <h3>Sensor MPX5010DP</h3>
+            <p>Transductor de presión piezorresistivo de alta sensibilidad que mide la
+              diferencia de presión generada por el flujo respiratorio.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 2a3 3 0 0 1 3 3v1h2a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a2 2 0 0 1 2-2h2V5a3 3 0 0 1 3-3Zm-1 7H9v8h2Zm4 0h-2v8h2Z"/></svg>
+            </div>
+            <h3>Neumotacógrafo tipo Lily</h3>
+            <p>Pieza impresa en 3D con materiales biocompatibles que canaliza el aire y
+              garantiza mediciones repetibles y seguras para el paciente.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M9 3h6v2h3a1 1 0 0 1 1 1v3h2v6h-2v3a1 1 0 0 1-1 1h-3v2H9v-2H6a1 1 0 0 1-1-1v-3H3V9h2V6a1 1 0 0 1 1-1h3Zm0 6v6h6V9Z"/></svg>
+            </div>
+            <h3>Microcontrolador ESP32</h3>
+            <p>Realiza la adquisición a 200 Hz, el filtrado y procesamiento de señales, y
+              ejecuta el modelo de IA directamente en el dispositivo.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z"/></svg>
+            </div>
+            <h3>Oximetría de pulso</h3>
+            <p>Mide la saturación de oxígeno en sangre (SpO₂) y la frecuencia cardiaca,
+              complementando la evaluación respiratoria.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3 13h2l2 5 4-12 3 9 2-4h5v2h-3.8l-3.2 6.4L11 10l-3 8.5L5.6 15H3z"/></svg>
+            </div>
+            <h3>Interfaz gráfica</h3>
+            <p>Visualiza en tiempo real las curvas de flujo y volumen, los parámetros
+              calculados y el resultado de la clasificación.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 1l9 4v6c0 5-3.8 9.7-9 11-5.2-1.3-9-6-9-11V5l9-4Zm0 2.2L5 6.3V11c0 3.9 2.9 7.6 7 8.9 4.1-1.3 7-5 7-8.9V6.3l-7-3.1Z"/></svg>
+            </div>
+            <h3>Bioseguridad y ergonomía</h3>
+            <p>Diseño portátil que cumple normativas internacionales, pensado para uso
+              cómodo y seguro en distintos entornos de atención.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROCESO ================= -->
+    <section id="proceso" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">Cómo funciona</span>
+          <h2>Del soplido al diagnóstico en segundos</h2>
+          <p class="section-sub">Un flujo simple para el paciente, con todo el procesamiento ocurriendo dentro del dispositivo.</p>
+        </header>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-num">1</span>
+            <h3>El paciente sopla</h3>
+            <p>Una espiración forzada a través del neumotacógrafo genera una diferencia de presión.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">2</span>
+            <h3>El sensor captura</h3>
+            <p>El MPX5010DP transforma la presión en una señal eléctrica muestreada a 200 Hz.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">3</span>
+            <h3>El ESP32 procesa</h3>
+            <p>Se filtra la señal y se calculan parámetros como FVC, FEV1, FEV1/FVC y PEF.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">4</span>
+            <h3>La IA clasifica</h3>
+            <p>El modelo embebido determina el patrón respiratorio: normal, obstructivo, restrictivo o mixto.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">5</span>
+            <h3>Resultados a la vista</h3>
+            <p>La interfaz muestra las curvas, los valores y el resultado del cribado al instante.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= DEMO ================= -->
+    <section id="demo" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">Demo interactiva</span>
+          <h2>Simula una medición espirométrica</h2>
+          <p class="section-sub">
+            Presiona el botón para generar una medición y observa cómo el sistema calcula
+            los parámetros y clasifica el patrón respiratorio.
+          </p>
+        </header>
+
+        <div class="demo-grid">
+          <div class="demo-chart reveal">
+            <div class="chart-head">
+              <h3>Curva volumen–tiempo</h3>
+              <span class="chart-legend"><span class="lg fev"></span>FEV1 (1 s) &nbsp; <span class="lg fvc"></span>FVC</span>
+            </div>
+            <canvas id="spiroCanvas" height="320" role="img"
+              aria-label="Gráfica de volumen respiratorio en función del tiempo"></canvas>
+            <button id="simBtn" class="btn btn-primary btn-block">▶ Simular medición</button>
+            <p class="demo-note">Los datos de esta demostración son simulados con fines
+              educativos y de exhibición. No constituyen un diagnóstico médico.</p>
+          </div>
+
+          <div class="demo-readout reveal">
+            <div class="result-badge" id="resultBadge" data-state="idle">
+              <span class="result-label">Resultado</span>
+              <span class="result-value" id="resultValue">En espera…</span>
+              <span class="result-desc" id="resultDesc">Presiona “Simular medición” para comenzar.</span>
+            </div>
+
+            <ul class="metric-list">
+              <li><span class="m-label">FVC <small>Capacidad Vital Forzada</small></span><span class="m-val"><b id="mFvc">--</b> L</span></li>
+              <li><span class="m-label">FEV1 <small>Volumen Esp. Forzado 1 s</small></span><span class="m-val"><b id="mFev1">--</b> L</span></li>
+              <li><span class="m-label">FEV1/FVC <small>Índice de Tiffeneau</small></span><span class="m-val"><b id="mRatio">--</b> %</span></li>
+              <li><span class="m-label">PEF <small>Flujo Espiratorio Pico</small></span><span class="m-val"><b id="mPef">--</b> L/s</span></li>
+              <li><span class="m-label">SpO₂ <small>Saturación de oxígeno</small></span><span class="m-val"><b id="mSpo2">--</b> %</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Gráfica del oxímetro MAX3010x (señal PPG en vivo) -->
+        <div class="oximeter-card reveal">
+          <div class="chart-head">
+            <h3>Oxímetro de pulso MAX3010x · señal PPG en vivo</h3>
+            <span class="chart-legend">
+              <span class="lg red"></span>LED Rojo (660 nm) &nbsp;
+              <span class="lg ir"></span>Infrarrojo (940 nm)
+            </span>
+          </div>
+          <canvas id="oxiCanvas" height="200" role="img"
+            aria-label="Señal fotopletismográfica del sensor MAX3010x"></canvas>
+          <div class="oxi-readout">
+            <div class="oxi-metric"><span class="lbl">SpO₂</span><span class="val"><b id="oxiSpo2">98</b>%</span></div>
+            <div class="oxi-metric"><span class="lbl">Frecuencia</span><span class="val"><b id="oxiBpm">76</b> bpm</span></div>
+            <div class="oxi-metric"><span class="lbl">Índice de perfusión</span><span class="val"><b id="oxiPi">4.2</b>%</span></div>
+            <div class="oxi-metric"><span class="lbl">Sensor</span><span class="val">MAX3010x</span></div>
+          </div>
+          <p class="demo-note">Señal fotopletismográfica (PPG) simulada de los LED rojo e
+            infrarrojo del sensor MAX3010x, con fines educativos y de exhibición.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EQUIPO ================= -->
+    <section id="equipo" class="section section-alt">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">Equipo</span>
+          <h2>Quiénes hacen posible SpiroSense AI</h2>
+          <p class="section-sub">Estudiantes de Univalle Santa Cruz detrás del proyecto.</p>
+        </header>
+
+        <div class="team-grid team-grid--two">
+          <article class="team-card reveal">
+            <div class="avatar" aria-hidden="true">JF</div>
+            <h3>Jhujeily Jhamileth Fernandez Leon</h3>
+            <p class="role">Integrante del proyecto</p>
+          </article>
+          <article class="team-card reveal">
+            <div class="avatar" aria-hidden="true">CB</div>
+            <h3>Camila Bedregal Aramayo</h3>
+            <p class="role">Integrante del proyecto</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACTO ================= -->
+    <section id="contacto" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">Contacto</span>
+          <h2>¿Quieres saber más del proyecto?</h2>
+          <p class="section-sub">Déjanos tu mensaje y te responderemos. Visítanos en la Feria Tecnológica de Univalle Santa Cruz.</p>
+        </header>
+
+        <div class="contact-grid">
+          <form id="contactForm" class="contact-form reveal" novalidate>
+            <div class="field">
+              <label for="nombre">Nombre</label>
+              <input type="text" id="nombre" name="nombre" autocomplete="name" required minlength="2" />
+              <span class="error-msg" data-for="nombre"></span>
+            </div>
+            <div class="field">
+              <label for="email">Correo electrónico</label>
+              <input type="email" id="email" name="email" autocomplete="email" required />
+              <span class="error-msg" data-for="email"></span>
+            </div>
+            <div class="field">
+              <label for="mensaje">Mensaje</label>
+              <textarea id="mensaje" name="mensaje" rows="4" required minlength="10"></textarea>
+              <span class="error-msg" data-for="mensaje"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Enviar por WhatsApp</button>
+            <p class="form-success" id="formSuccess" role="status" hidden>
+              ¡Gracias! Te estamos abriendo WhatsApp para enviar tu mensaje.
+            </p>
+          </form>
+
+          <aside class="contact-info reveal">
+            <div class="ci-item">
+              <span class="ci-ico">�</span>
+              <div><span class="ci-h">WhatsApp</span><p><a class="ci-link" href="https://wa.me/59168631462" target="_blank" rel="noopener">+591 68631462</a></p></div>
+            </div>
+            <div class="ci-item">
+              <span class="ci-ico">🎓</span>
+              <div><span class="ci-h">Evento</span><p>Feria Tecnológica Univalle Santa Cruz</p></div>
+            </div>
+            <div class="ci-item">
+              <span class="ci-ico">📍</span>
+              <div><span class="ci-h">Ubicación</span><p>Universidad Privada del Valle — Sede Santa Cruz, Bolivia</p></div>
+            </div>
+            <div class="map-wrap">
+              <iframe
+                title="Mapa de Univalle Santa Cruz"
+                src="https://www.google.com/maps?q=Universidad%20Privada%20del%20Valle%20Santa%20Cruz%20Bolivia&output=embed"
+                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
+            <div class="ci-note">
+              Acércate a nuestro stand para ver el dispositivo funcionando en vivo.
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor"
+            d="M12 3a1 1 0 0 1 1 1v6.1c.6-.4 1.3-.6 2-.6 1.9 0 3 1.6 3 4v3c0 2.2-1.8 4-4 4-1.7 0-3-1.3-3-3V4a1 1 0 0 1 1-1Zm-1 1a1 1 0 0 0-2 0v10.5c0 1.7-1.3 3-3 3-2.2 0-4-1.8-4-4v-3c0-2.4 1.1-4 3-4 .7 0 1.4.2 2 .6V4Z" /></svg>
+        </span>
+        <span class="brand-text">Spiro<strong>Sense AI</strong></span>
+        <p>Espirómetro digital portátil con oximetría de pulso e inteligencia artificial embebida.</p>
+      </div>
+      <nav class="footer-links" aria-label="Enlaces del pie">
+        <a href="#proyecto">Proyecto</a>
+        <a href="#tecnologia">Tecnología</a>
+        <a href="#proceso">Proceso</a>
+        <a href="#demo">Demo</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="year">2026</span> SpiroSense AI · Univalle Santa Cruz. Proyecto académico con fines educativos.</p>
+    </div>
+  </footer>
+
+  <button id="backToTop" class="back-to-top" aria-label="Volver arriba" hidden>↑</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
